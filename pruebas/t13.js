@@ -1,0 +1,12 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({...devices['iPhone 13']});const p=await c.newPage();
+p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts/,r=>r.abort());
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(300);
+const strip=async()=>(await p.locator('.tile .ab').allTextContents()).join(' ');
+const hero=async()=>(await p.textContent('.hero .kind'))+' | '+(await p.textContent('.hero h2'));
+await p.click('[data-day="6"]');await p.click('[data-ses="5"]');console.log('today swapped:',await hero());await p.click('#done');
+console.log('strip',await strip());await p.click('#nw');console.log('next wk',await strip());await p.click('[data-day="0"]');console.log('Mon:',await hero());
+await p.click('[data-t="rut"]');await p.click('[data-mode="fixed"]');await p.click('[data-t="dia"]');console.log('fixed next wk',await strip());
+await p.click('[data-t="rut"]');await p.click('[data-mode="order"]');await p.click('[data-t="dia"]');console.log('order again',await strip());
+await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'v2.png'});
+console.log('ERRS',errs);await b.close()})();
